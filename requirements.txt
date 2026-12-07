@@ -1,0 +1,5 @@
+# Dependencies for the complete-forest PPO implementation.
+# Google Colab normally provides a CUDA-enabled PyTorch build already.
+# pip will keep that installed build if it satisfies this requirement.
+torch>=2.1.0
+numpy>=1.24.0,<3.0

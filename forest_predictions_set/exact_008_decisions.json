@@ -1,0 +1,122 @@
+[
+  {
+    "root": 1,
+    "parent": null,
+    "component_size": 20,
+    "predicted_quality": -0.6451122760772705
+  },
+  {
+    "root": 19,
+    "parent": 1,
+    "component_size": 16,
+    "predicted_quality": -0.6097897291183472
+  },
+  {
+    "root": 2,
+    "parent": 19,
+    "component_size": 6,
+    "predicted_quality": -0.5066486597061157
+  },
+  {
+    "root": 3,
+    "parent": 2,
+    "component_size": 2,
+    "predicted_quality": -17.686962127685547
+  },
+  {
+    "root": 16,
+    "parent": 3,
+    "component_size": 1,
+    "predicted_quality": 6.054957866668701
+  },
+  {
+    "root": 4,
+    "parent": 2,
+    "component_size": 1,
+    "predicted_quality": 6.054957866668701
+  },
+  {
+    "root": 10,
+    "parent": 2,
+    "component_size": 2,
+    "predicted_quality": -17.686962127685547
+  },
+  {
+    "root": 11,
+    "parent": 10,
+    "component_size": 1,
+    "predicted_quality": 6.054957866668701
+  },
+  {
+    "root": 14,
+    "parent": 19,
+    "component_size": 5,
+    "predicted_quality": -0.25578773021698
+  },
+  {
+    "root": 6,
+    "parent": 14,
+    "component_size": 2,
+    "predicted_quality": -17.686962127685547
+  },
+  {
+    "root": 8,
+    "parent": 6,
+    "component_size": 1,
+    "predicted_quality": 6.054957866668701
+  },
+  {
+    "root": 12,
+    "parent": 14,
+    "component_size": 1,
+    "predicted_quality": 6.054957866668701
+  },
+  {
+    "root": 13,
+    "parent": 14,
+    "component_size": 1,
+    "predicted_quality": 6.054957866668701
+  },
+  {
+    "root": 17,
+    "parent": 19,
+    "component_size": 4,
+    "predicted_quality": -0.9899197220802307
+  },
+  {
+    "root": 15,
+    "parent": 17,
+    "component_size": 1,
+    "predicted_quality": 6.054957866668701
+  },
+  {
+    "root": 18,
+    "parent": 17,
+    "component_size": 2,
+    "predicted_quality": -17.686962127685547
+  },
+  {
+    "root": 20,
+    "parent": 18,
+    "component_size": 1,
+    "predicted_quality": 6.054957866668701
+  },
+  {
+    "root": 7,
+    "parent": 1,
+    "component_size": 3,
+    "predicted_quality": -6.29889440536499
+  },
+  {
+    "root": 5,
+    "parent": 7,
+    "component_size": 1,
+    "predicted_quality": 6.054957866668701
+  },
+  {
+    "root": 9,
+    "parent": 7,
+    "component_size": 1,
+    "predicted_quality": 6.054957866668701
+  }
+]

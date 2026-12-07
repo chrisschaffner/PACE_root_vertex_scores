@@ -1,0 +1,2 @@
+update,mean_episode_height,policy_loss,value_loss,entropy,val_mean_gap,val_exact_rate,val_mean_height
+1,2.5,-0.0012860695132985711,1.2846271097660065,0.7202949225902557,0.1328125,0.9375,2.34375
