@@ -112,66 +112,212 @@ def write_state(folder,stem,n,edges,qs):
     with open(folder/f'{stem}.csv','w',newline='') as f:
         w=csv.writer(f); w.writerow(['vertex','quality']); w.writerows((i+1,q) for i,q in enumerate(qs))
 
+def _tuple_tree(value):
+    if isinstance(value, list):
+        return tuple(_tuple_tree(v) for v in value)
+    return value
+
+
+def _atomic_json(path, obj):
+    path = Path(path)
+    tmp = path.with_suffix(path.suffix + ".tmp")
+    tmp.write_text(json.dumps(obj, indent=2))
+    tmp.replace(path)
+
+
 def main():
-    ap=argparse.ArgumentParser(description='Collect one DAgger round using Bute-Plus-Plus labels')
+    ap=argparse.ArgumentParser(description='Collect one resumable DAgger round using Bute-Plus-Plus labels')
     ap.add_argument('--dataset',default='dataset'); ap.add_argument('--split-file',default='checkpoints_ranking/split.json')
     ap.add_argument('--checkpoint',default='checkpoints_forest_set/best_model.pt'); ap.add_argument('--vertex-quality',required=True); ap.add_argument('--solver',required=True)
     ap.add_argument('--output-dir',default='dagger_round_1'); ap.add_argument('--augmented-dataset',default=None)
     ap.add_argument('--beta',type=float,default=0.5); ap.add_argument('--seed',type=int,default=42); ap.add_argument('--device',choices=['auto','cpu','cuda','mps'],default='auto')
-    ap.add_argument('--max-instances',type=int,default=0); ap.add_argument('--overwrite',action='store_true'); a=ap.parse_args()
-    dataset=Path(a.dataset).resolve(); split=Path(a.split_file).resolve(); ckptp=Path(a.checkpoint).resolve(); helper=Path(a.vertex_quality).resolve(); solver=Path(a.solver).resolve(); out=Path(a.output_dir).resolve()
+    ap.add_argument('--max-instances',type=int,default=0)
+    mode=ap.add_mutually_exclusive_group()
+    mode.add_argument('--resume',action='store_true',help='Resume from output-dir/checkpoint.json')
+    mode.add_argument('--overwrite',action='store_true',help='Delete an existing output directory and start over')
+    a=ap.parse_args()
+
+    dataset=Path(a.dataset).resolve(); split=Path(a.split_file).resolve(); ckptp=Path(a.checkpoint).resolve()
+    helper=Path(a.vertex_quality).resolve(); solver=Path(a.solver).resolve(); out=Path(a.output_dir).resolve()
     if not dataset.is_dir(): ap.error(f'Dataset not found: {dataset}')
     for p in (split,ckptp,helper,solver):
         if not p.exists(): ap.error(f'Path not found: {p}')
     if not 0<=a.beta<=1: ap.error('--beta must be in [0,1]')
-    if out.exists() and any(out.iterdir()):
-        if not a.overwrite: ap.error(f'{out} is nonempty; use another path or --overwrite')
-        shutil.rmtree(out)
-    out.mkdir(parents=True,exist_ok=True); random.seed(a.seed); torch.manual_seed(a.seed)
-    if a.device=='auto': device=torch.device('cuda' if torch.cuda.is_available() else ('mps' if getattr(torch.backends,'mps',None) and torch.backends.mps.is_available() else 'cpu'))
-    else: device=torch.device(a.device)
-    splits=json.loads(split.read_text()); groups=list(splits['train'])
-    if set(groups)&(set(splits['validation'])|set(splits['test'])): raise RuntimeError('Split groups overlap')
-    ck=torch.load(ckptp,map_location=device,weights_only=True)
-    if ck.get('architecture')!='multitask_tree_depth_v1': raise RuntimeError(f"Expected multitask_tree_depth_v1 checkpoint; found {ck.get('architecture')!r}")
-    model=RootQualityGCN(ck['input_dim'],ck['hidden_dim'],ck['dropout']).to(device); model.load_state_dict(ck['model_state_dict'],strict=True); model.eval()
-    print(f'Device: {device}\nIndexing original graph states...'); cache=load_cache(dataset); original_keys=set(cache); print(f'Original cached states: {len(cache)}')
+
+    state_path=out/'checkpoint.json'
+    if a.resume:
+        if not state_path.exists(): ap.error(f'Cannot resume: {state_path} does not exist')
+        state=json.loads(state_path.read_text())
+    else:
+        if out.exists() and any(out.iterdir()):
+            if not a.overwrite:
+                ap.error(f'{out} is nonempty; use --resume to continue or --overwrite to start over')
+            shutil.rmtree(out)
+        out.mkdir(parents=True,exist_ok=True)
+        state=None
+
+    splits=json.loads(split.read_text())
+    groups=list(splits['train'])
+    if set(groups)&(set(splits['validation'])|set(splits['test'])):
+        raise RuntimeError('Split groups overlap')
     if a.max_instances: groups=groups[:a.max_instances]
-    seen_new=set(); count=0; calls=0; actions={'expert':0,'learner':0}; meta=open(out/'dagger_states.jsonl','w')
+
+    config={'beta':a.beta,'seed':a.seed,'dataset':str(dataset),'split_file':str(split),
+            'checkpoint':str(ckptp),'max_instances':a.max_instances}
+    if state is not None:
+        for k,v in config.items():
+            if state.get('config',{}).get(k)!=v:
+                ap.error(f'Resume configuration mismatch for {k}: saved {state.get("config",{}).get(k)!r}, requested {v!r}')
+        if state.get('training_groups')!=groups:
+            ap.error('Training group list differs from the saved run')
+    else:
+        state={'config':config,'training_groups':groups,'completed_groups':[],
+               'new_unique_states':0,'oracle_calls':0,'action_counts':{'expert':0,'learner':0},
+               'next_state_id':1,'records':[],'python_random_state':None}
+        _atomic_json(state_path,state)
+
+    if a.device=='auto':
+        device=torch.device('cuda' if torch.cuda.is_available() else
+                            ('mps' if getattr(torch.backends,'mps',None) and torch.backends.mps.is_available() else 'cpu'))
+    else:
+        device=torch.device(a.device)
+
+    ck=torch.load(ckptp,map_location=device,weights_only=True)
+    if ck.get('architecture')!='multitask_tree_depth_v1':
+        raise RuntimeError(f"Expected multitask_tree_depth_v1 checkpoint; found {ck.get('architecture')!r}")
+    model=RootQualityGCN(ck['input_dim'],ck['hidden_dim'],ck['dropout']).to(device)
+    model.load_state_dict(ck['model_state_dict'],strict=True)
+    model.eval()
+
+    print(f'Device: {device}\nIndexing original graph states...')
+    cache=load_cache(dataset)
+    original_keys=set(cache)
+    print(f'Original cached states: {len(cache)}')
+
+    new_root=out/'new_states'
+    new_root.mkdir(parents=True,exist_ok=True)
+    saved_new_keys=set()
+    for gp in new_root.rglob('*.gr'):
+        cp=gp.with_suffix('.csv')
+        if not cp.exists(): continue
+        try:
+            n,e=load_graph(gp)
+            with open(cp,newline='') as f: rows=list(csv.DictReader(f))
+            d={int(r['vertex']):int(float(r['quality'])) for r in rows}
+            if set(d)==set(range(1,n+1)):
+                key=graph_key(n,e)
+                cache[key]=[d[i] for i in range(1,n+1)]
+                if key not in original_keys: saved_new_keys.add(key)
+        except Exception as ex:
+            print(f'[warning] skip saved state {gp}: {ex}',file=sys.stderr)
+
+    if state['python_random_state'] is None:
+        random.seed(a.seed)
+        torch.manual_seed(a.seed)
+    else:
+        random.setstate(_tuple_tree(state['python_random_state']))
+
+    completed=set(state['completed_groups'])
+    count=len(saved_new_keys)
+    calls=int(state['oracle_calls'])
+    actions=dict(state['action_counts'])
+    next_id=int(state['next_state_id'])
+    # Avoid reusing an ID if the process died after writing a state but before
+    # updating checkpoint.json.
+    for saved_file in new_root.rglob('dagger_*.gr'):
+        try:
+            next_id=max(next_id, int(saved_file.stem.split('_')[-1])+1)
+        except ValueError:
+            pass
+    records=list(state.get('records',[]))
+    record_keys={(r['original_graph'],r['hash']) for r in records}
+    meta_path=out/'dagger_states.jsonl'
+
+    def save_checkpoint():
+        state.update({'completed_groups':[g for g in groups if g in completed],
+                      'new_unique_states':count,'oracle_calls':calls,
+                      'action_counts':actions,'next_state_id':next_id,
+                      'records':records,'python_random_state':random.getstate()})
+        _atomic_json(state_path,state)
+        tmp=meta_path.with_suffix('.jsonl.tmp')
+        with open(tmp,'w') as f:
+            for recd in records: f.write(json.dumps(recd)+'\n')
+        tmp.replace(meta_path)
+
     def rec(group,n,edges,lineage):
-        nonlocal count,calls
+        nonlocal count,calls,next_id
         key=graph_key(n,edges)
-        if key in cache: qs=cache[key]
-        else: qs=oracle(n,edges,helper,solver); cache[key]=qs; calls+=1
-        if key not in original_keys and key not in seen_new:
-            count+=1; seen_new.add(key); stem=f'dagger_{count:07d}'; folder=out/'new_states'/group; write_state(folder,stem,n,edges,qs)
-            meta.write(json.dumps({'original_graph':group,'state':stem,'n':n,'m':len(edges),'hash':key,'beta':a.beta,'lineage':lineage})+'\n'); meta.flush()
-        best=min(qs); opt=[i for i,q in enumerate(qs) if q==best]
+        if key in cache:
+            qs=cache[key]
+        else:
+            qs=oracle(n,edges,helper,solver)
+            cache[key]=qs
+            calls+=1
+
+        if key not in original_keys:
+            if key not in saved_new_keys:
+                stem=f'dagger_{next_id:07d}'
+                next_id+=1
+                write_state(new_root/group,stem,n,edges,qs)
+                saved_new_keys.add(key)
+                count+=1
+            pair=(group,key)
+            if pair not in record_keys:
+                records.append({'original_graph':group,'n':n,'m':len(edges),
+                                'hash':key,'beta':a.beta,'lineage':lineage})
+                record_keys.add(pair)
+
+        best=min(qs)
+        opt=[i for i,q in enumerate(qs) if q==best]
         x,ei=make_inputs(n,edges,device)
-        with torch.no_grad(): pred,_=model(x,ei); learner=int(torch.argmin(pred).item())
-        if random.random()<a.beta: root=random.choice(opt); actions['expert']+=1
-        else: root=learner; actions['learner']+=1
-        remv=[v for v in range(n) if v!=root]; reme=[(u,v) for u,v in edges if u!=root and v!=root]
+        with torch.no_grad():
+            pred,_=model(x,ei)
+            learner=int(torch.argmin(pred).item())
+        if random.random()<a.beta:
+            root=random.choice(opt)
+            actions['expert']+=1
+        else:
+            root=learner
+            actions['learner']+=1
+        remv=[v for v in range(n) if v!=root]
+        reme=[(u,v) for u,v in edges if u!=root and v!=root]
         for comp in components(remv,reme):
-            cn,ce=local_edges(comp,reme); rec(group,cn,ce,lineage+[root+1])
+            cn,ce=local_edges(comp,reme)
+            rec(group,cn,ce,lineage+[root+1])
+
+    print(f"Completed groups: {len(completed)}/{len(groups)}; saved novel states: {len(saved_new_keys)}; oracle calls: {calls}")
     try:
         for idx,group in enumerate(groups,1):
+            if group in completed: continue
             rp=dataset/group/'root.gr'
             if not rp.exists(): raise FileNotFoundError(f'Missing initial graph {rp}')
-            n,e=load_graph(rp); print(f'[{idx}/{len(groups)}] {group}: n={n}, m={len(e)}')
+            n,e=load_graph(rp)
+            print(f'[{idx}/{len(groups)}] {group}: n={n}, m={len(e)}')
             for comp in components(list(range(n)),e):
-                cn,ce=local_edges(comp,e); rec(group,cn,ce,[])
-            print(f'  new states={count}; oracle calls={calls}')
-    finally: meta.close()
-    summary={'beta':a.beta,'seed':a.seed,'processed_training_instances':len(groups),'new_unique_states':count,'oracle_calls_this_round':calls,'action_counts':actions,'training_groups':groups,'validation_or_test_rollouts':False,'checkpoint':str(ckptp)}
-    (out/'summary.json').write_text(json.dumps(summary,indent=2)); print('\n'+json.dumps(summary,indent=2))
+                cn,ce=local_edges(comp,e)
+                rec(group,cn,ce,[])
+            completed.add(group)
+            save_checkpoint()
+            print(f'  checkpoint saved; completed {len(completed)}/{len(groups)}; new states={count}; oracle calls={calls}')
+    finally:
+        save_checkpoint()
+
+    summary={'beta':a.beta,'seed':a.seed,'processed_training_instances':len(completed),
+             'new_unique_states':count,'oracle_calls_this_round':calls,
+             'action_counts':actions,'training_groups':groups,
+             'completed_groups':[g for g in groups if g in completed],
+             'validation_or_test_rollouts':False,'checkpoint':str(ckptp)}
+    _atomic_json(out/'summary.json',summary)
+    print('\n'+json.dumps(summary,indent=2))
+
     if a.augmented_dataset:
         aug=Path(a.augmented_dataset).resolve()
         if aug.exists(): raise FileExistsError(f'Augmented dataset already exists: {aug}')
         shutil.copytree(dataset,aug)
-        for gd in (out/'new_states').iterdir():
+        for gd in new_root.iterdir():
             if gd.is_dir():
-                dest=aug/gd.name; dest.mkdir(parents=True,exist_ok=True)
+                dest=aug/gd.name
+                dest.mkdir(parents=True,exist_ok=True)
                 for f in gd.iterdir(): shutil.copy2(f,dest/f.name)
         print(f'Created augmented dataset copy: {aug}\nOriginal dataset unchanged.')
 

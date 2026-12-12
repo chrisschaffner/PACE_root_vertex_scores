@@ -1,0 +1,18 @@
+{
+  "beta": 0.5,
+  "seed": 42,
+  "processed_training_instances": 3,
+  "new_unique_states": 13,
+  "oracle_calls_this_round": 13,
+  "action_counts": {
+    "expert": 17,
+    "learner": 28
+  },
+  "training_groups": [
+    "exact_001",
+    "exact_003",
+    "exact_004"
+  ],
+  "validation_or_test_rollouts": false,
+  "checkpoint": "/Users/chris/Documents/Code/PACE_root_vertex_scores/checkpoints_forest_set/best_model.pt"
+}

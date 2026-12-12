@@ -1,0 +1,194 @@
+[
+  {
+    "root": 13,
+    "parent": null,
+    "component_size": 32,
+    "predicted_quality": -0.20675548911094666
+  },
+  {
+    "root": 5,
+    "parent": 13,
+    "component_size": 31,
+    "predicted_quality": -0.20338907837867737
+  },
+  {
+    "root": 10,
+    "parent": 5,
+    "component_size": 30,
+    "predicted_quality": -0.19611044228076935
+  },
+  {
+    "root": 4,
+    "parent": 10,
+    "component_size": 29,
+    "predicted_quality": -0.1914350986480713
+  },
+  {
+    "root": 6,
+    "parent": 4,
+    "component_size": 28,
+    "predicted_quality": -0.18571333587169647
+  },
+  {
+    "root": 2,
+    "parent": 6,
+    "component_size": 27,
+    "predicted_quality": -0.18146616220474243
+  },
+  {
+    "root": 12,
+    "parent": 2,
+    "component_size": 26,
+    "predicted_quality": -0.13423672318458557
+  },
+  {
+    "root": 1,
+    "parent": 12,
+    "component_size": 21,
+    "predicted_quality": -0.08415480703115463
+  },
+  {
+    "root": 11,
+    "parent": 1,
+    "component_size": 6,
+    "predicted_quality": -0.02241130918264389
+  },
+  {
+    "root": 3,
+    "parent": 11,
+    "component_size": 3,
+    "predicted_quality": 0.5793589949607849
+  },
+  {
+    "root": 8,
+    "parent": 3,
+    "component_size": 2,
+    "predicted_quality": 5.332767486572266
+  },
+  {
+    "root": 9,
+    "parent": 8,
+    "component_size": 1,
+    "predicted_quality": 10.77542781829834
+  },
+  {
+    "root": 21,
+    "parent": 11,
+    "component_size": 1,
+    "predicted_quality": 10.77542781829834
+  },
+  {
+    "root": 25,
+    "parent": 11,
+    "component_size": 1,
+    "predicted_quality": 10.77542781829834
+  },
+  {
+    "root": 18,
+    "parent": 1,
+    "component_size": 9,
+    "predicted_quality": -0.05883468687534332
+  },
+  {
+    "root": 19,
+    "parent": 18,
+    "component_size": 8,
+    "predicted_quality": 0.01266819890588522
+  },
+  {
+    "root": 7,
+    "parent": 19,
+    "component_size": 4,
+    "predicted_quality": 4.386739253997803
+  },
+  {
+    "root": 26,
+    "parent": 7,
+    "component_size": 1,
+    "predicted_quality": 10.77542781829834
+  },
+  {
+    "root": 28,
+    "parent": 7,
+    "component_size": 2,
+    "predicted_quality": 5.332767486572266
+  },
+  {
+    "root": 31,
+    "parent": 28,
+    "component_size": 1,
+    "predicted_quality": 10.77542781829834
+  },
+  {
+    "root": 20,
+    "parent": 19,
+    "component_size": 3,
+    "predicted_quality": 6.763667583465576
+  },
+  {
+    "root": 17,
+    "parent": 20,
+    "component_size": 1,
+    "predicted_quality": 10.77542781829834
+  },
+  {
+    "root": 30,
+    "parent": 20,
+    "component_size": 1,
+    "predicted_quality": 10.77542781829834
+  },
+  {
+    "root": 16,
+    "parent": 1,
+    "component_size": 5,
+    "predicted_quality": 0.05145890265703201
+  },
+  {
+    "root": 14,
+    "parent": 16,
+    "component_size": 2,
+    "predicted_quality": 5.332767486572266
+  },
+  {
+    "root": 15,
+    "parent": 14,
+    "component_size": 1,
+    "predicted_quality": 10.77542781829834
+  },
+  {
+    "root": 27,
+    "parent": 16,
+    "component_size": 1,
+    "predicted_quality": 10.77542781829834
+  },
+  {
+    "root": 32,
+    "parent": 16,
+    "component_size": 1,
+    "predicted_quality": 10.77542781829834
+  },
+  {
+    "root": 23,
+    "parent": 12,
+    "component_size": 3,
+    "predicted_quality": 6.763667583465576
+  },
+  {
+    "root": 22,
+    "parent": 23,
+    "component_size": 1,
+    "predicted_quality": 10.77542781829834
+  },
+  {
+    "root": 29,
+    "parent": 23,
+    "component_size": 1,
+    "predicted_quality": 10.77542781829834
+  },
+  {
+    "root": 24,
+    "parent": 12,
+    "component_size": 1,
+    "predicted_quality": 10.77542781829834
+  }
+]

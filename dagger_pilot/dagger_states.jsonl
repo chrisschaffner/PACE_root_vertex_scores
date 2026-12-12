@@ -1,0 +1,13 @@
+{"original_graph": "exact_001", "state": "dagger_0000001", "n": 8, "m": 9, "hash": "b05ddb8154b7ee6de0e1deb96272de3b5b99d52a95690f8d3d2fccb537e82168", "beta": 0.5, "lineage": [1, 6]}
+{"original_graph": "exact_001", "state": "dagger_0000002", "n": 7, "m": 6, "hash": "b1a7b51e32c69943ba20b75caa00782e810ccb83a98b537b4e0fc25a5360c160", "beta": 0.5, "lineage": [1, 6, 3]}
+{"original_graph": "exact_003", "state": "dagger_0000003", "n": 16, "m": 49, "hash": "168f409062f1b4dc7401ca9407a5f801d92288cc262590fc18dd5162839c870b", "beta": 0.5, "lineage": [7]}
+{"original_graph": "exact_003", "state": "dagger_0000004", "n": 14, "m": 39, "hash": "a18a288e9cffd37200ba87e2afc29d816e11c7cefa2d33e63846db7fddcd1e7c", "beta": 0.5, "lineage": [7, 6]}
+{"original_graph": "exact_003", "state": "dagger_0000005", "n": 13, "m": 31, "hash": "d9d36a2e55551eec8ec73123f51ca52b4c78fd4833a98c0ed6023b5839d383cf", "beta": 0.5, "lineage": [7, 6, 9]}
+{"original_graph": "exact_003", "state": "dagger_0000006", "n": 12, "m": 24, "hash": "74fde4acaf4c5856f224932e642fea5229af8fb2bc2ea2029e7c25d11627b288", "beta": 0.5, "lineage": [7, 6, 9, 7]}
+{"original_graph": "exact_003", "state": "dagger_0000007", "n": 11, "m": 18, "hash": "18cf2a6e516dc0dbc0ccbe9d083213bda9f707addeb0c3c79a450a328aabf1fd", "beta": 0.5, "lineage": [7, 6, 9, 7, 10]}
+{"original_graph": "exact_003", "state": "dagger_0000008", "n": 10, "m": 14, "hash": "9f167fa85b3201260b54d8a1c254b5191a21e4189e2d76c5623f80a95fd2515a", "beta": 0.5, "lineage": [7, 6, 9, 7, 10, 4]}
+{"original_graph": "exact_003", "state": "dagger_0000009", "n": 7, "m": 9, "hash": "1f6c123f087c29744cbf98865f86bc21fb8a11fdc66445d1679b4f8ab3790188", "beta": 0.5, "lineage": [7, 6, 9, 7, 10, 4, 2]}
+{"original_graph": "exact_003", "state": "dagger_0000010", "n": 6, "m": 7, "hash": "694e7883eeea102e0e5e4c7f12a1e07479105b4ebc25d258f8a1a757cb7944af", "beta": 0.5, "lineage": [7, 6, 9, 7, 10, 4, 2, 7]}
+{"original_graph": "exact_003", "state": "dagger_0000011", "n": 5, "m": 5, "hash": "264a355a0d80ddd63b29837a55f4028a4b06753f51a61ca3600d14d476d5448e", "beta": 0.5, "lineage": [7, 6, 9, 7, 10, 4, 2, 7, 1]}
+{"original_graph": "exact_004", "state": "dagger_0000012", "n": 8, "m": 7, "hash": "2d86265ef3a93362c5c082d45798a1012265795fd6da5f2bb005c468b1e1be09", "beta": 0.5, "lineage": [17]}
+{"original_graph": "exact_004", "state": "dagger_0000013", "n": 6, "m": 6, "hash": "e4d5bcd39556a8b85a7105e710743d0f8aae692d68b2d48887f6c1b48d36ec46", "beta": 0.5, "lineage": [17]}
