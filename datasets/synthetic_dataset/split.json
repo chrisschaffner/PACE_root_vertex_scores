@@ -1,0 +1,16 @@
+{
+  "train": [],
+  "val": [],
+  "test": [
+    "synthetic001",
+    "synthetic002",
+    "synthetic003",
+    "synthetic004",
+    "synthetic005",
+    "synthetic006",
+    "synthetic007",
+    "synthetic008",
+    "synthetic009",
+    "synthetic010"
+  ]
+}

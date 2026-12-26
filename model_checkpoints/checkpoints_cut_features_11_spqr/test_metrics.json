@@ -1,0 +1,13 @@
+{
+  "MAE": 225.18174252111768,
+  "RMSE": 369.85953170735814,
+  "mean_root_regret": 0.04221802142407057,
+  "optimal_root_rate": 0.9577819785759294,
+  "mean_regret_when_suboptimal": 1.0,
+  "regret_distribution": {
+    "0": 1520,
+    "1": 67
+  },
+  "num_graph_states": 1587,
+  "num_vertices": 12690
+}

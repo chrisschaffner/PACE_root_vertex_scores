@@ -1,0 +1,13 @@
+{
+  "checkpoint": "checkpoints_cut_features_12_spqr/best_model.pt",
+  "input_dim": 12,
+  "k": 4,
+  "max_expanded_states": 200000,
+  "num_graphs": 10,
+  "num_with_exact": 10,
+  "exact_matches": 10,
+  "exact_rate": 1.0,
+  "mean_gap": 0.0,
+  "max_gap": 0.0,
+  "mean_runtime_seconds": 18.820292145898566
+}
